@@ -1,548 +1,250 @@
-<head><meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <link href='//fonts.googleapis.com/css?family=Philosopher' rel='stylesheet' type='text/css'>
-    <link href="//cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <script src="../isc/google-site.js" async=""></script>
-    <script type="text/javascript">var DOCS_timing={}; DOCS_timing['sl']=new Date().getTime();</script>
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no, minimal-ui">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <link href="assets/image/icon.png" rel="shortcut icon" type="image/x-icon" />
-    <link rel="apple-touch-icon" href="favicon.png" />
-    <meta name="theme-color" content="#303033" />
-    <meta name="apple-mobile-web-app-title" content="TWPay產生器">
-    <meta name="application-name" content="TWPay產生器">
-    <meta content="website" property="og:type">
-    <meta content="og.png" property="og:image" />
-    <meta http-equiv="cache-control" content="no-cache" />
-    <meta content="811223475559398" property="fb:app_id" />
-    <meta content="台灣Pay-共通QR產生器" property="og:title">
-    <meta content="http://i-tw.org/twpay/" property="og:url" itemprop="url">
-    <link href="//fonts.googleapis.com/css?family=Playfair%20Display%3A400%2C700%2C900%7COpen%20Sans%3A400%2C400italic%2C600%2C600italic%2C700%2C700italic%2C900%2C900italic" rel="stylesheet" type="text/css">
-    <link href="//fonts.googleapis.com/css?family=Roboto:300,400,500,700|Source+Code+Pro:400,700" rel="stylesheet" type="text/css">
-    <link href="//www.gstatic.com/_/atari/_/ss/k=atari.vw.udumXz86IMY.L.W.O/am=wA/d=1/rs=AGEqA5nqRcV8crB65ANQJgYjtzXdXEqwhA" rel="stylesheet">
-    <!--<link href="main.css?v=2.5.1" rel="stylesheet" jsname="ptDGoc">//-->
-    <title itemprop="name">台灣Pay共通性QR code產生器</title>
-
+<!DOCTYPE html>
+<html lang="zh-TW" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>台灣Pay 共通性 QR Code 產生器</title>
 <style>
-.alerts{
-	margin: 0px auto 20px auto;
-	padding:10px 5px 10px 30px;
-	border-width:2px;
-	border-style:solid;
-	background-repeat:no-repeat;
-	background-position:7px center;
-	color:#c81f00;
-	border-color:#ffa9a8;
-	background-color:#ffe1e1;
-	background-image:url(//i-tw.org/default/img/alert.png);
-	-webkit-border-radius: 5px;
-	-moz-border-radius: 5px;
-	border-radius: 5px;
-	font-size: 14px;
-	width: 100%;
-	display: ;
-	line-height: 20px;
-	-webkit-box-shadow: #777 1px 2px 3px;
-	-moz-box-shadow: #777 1px 2px 3px;
-	box-shadow: #777 1px 2px 3px;
+:root {
+  --bg: #f5f7fa;
+  --card: #ffffff;
+  --text: #222;
+  --muted: #555;
+  --primary: #0066cc;
+  --primary-hover: #004c99;
+  --border: #ddd;
+  --input-bg: #fff;
+  --shadow: 0 4px 16px rgba(0,0,0,.08);
 }
-</style><script language="javascript">
-
-//開啟iframe
-function toFrame(furl) {
-    document.getElementById('fancybox-frame1519284234140').src=furl;
-    document.getElementById('fancybox-container-24').style.display='block';
+[data-theme="dark"] {
+  --bg: #121212;
+  --card: #1e1e1e;
+  --text: #eee;
+  --muted: #aaa;
+  --primary: #4da3ff;
+  --primary-hover: #2a8cff;
+  --border: #333;
+  --input-bg: #2a2a2a;
+  --shadow: 0 4px 16px rgba(0,0,0,.4);
 }
-
-//關閉iframe
-function closeFB() {
-    document.getElementById('fancybox-container-24').style.display='none';
-    document.getElementById('fancybox-frame1519284234140').src="blank.html";
+* { box-sizing: border-box; }
+body {
+  font-family: "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  margin: 0;
+  padding: 16px;
+  line-height: 1.6;
+  transition: background .25s, color .25s;
 }
-
-//調整FB留言寬度
-//function fb_width() {
-//    document.getElementsByTagName("iframe")[1].style.width = "100%";
-//}
-
-//帶入自動儲存帳號
-function checkSaved(a) {
-    formReset();
-    const ac_ref = localStorage.getItem('twpay_ac_'+a)
-    const showAC = JSON.parse(ac_ref);
-    if (showAC.Type == undefined) {
-        switchMode(1);
-    } else {
-        switchMode(showAC.Type);
-    }
-    if (showAC.Type == 2) {
-        document.searchbox.FeeCode.value = showAC.BankCode;
-    } else {
-        document.searchbox.BankCode.value = showAC.BankCode;
-    }
-    document.searchbox.AccNo.value = showAC.AccNo;
-    document.searchbox.Amount.value = showAC.Amount;
-    document.searchbox.Memo.value = showAC.Memo;
-    //}
+.container { max-width: 1100px; margin: 0 auto; }
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
 }
-
-//表單重設
-function formReset() {
-    document.forms[0].reset();
-    document.getElementById('QRC').value = "";
-    document.getElementById('ShowQR').src = "blank_old.png";
-    document.getElementById('bb').href = "#";
-    document.getElementById('bb').target = "_self";
-    document.getElementById('upperText').innerHTML = "";
-    document.getElementById('lowerText').innerHTML = "<font color='white'><B>本網站由語云資訊提供代管服務</B></font>";
-    if (self.innerWidth >= 992 && 1==2) {
-        grecaptcha.reset();
-    }
+h1 { margin: 0; font-size: 1.6rem; color: var(--primary); }
+.theme-toggle {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 8px 16px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: .9rem;
 }
-
-//變更模式
-function switchMode(Tval) {
-    document.getElementById('type1').style="";
-    document.getElementById('type2').style="";
-    //document.getElementById('type4').style="";
-    typeId = "type"+Tval;
-    document.searchbox.QRtype.value = Tval;
-
-    if (Tval != 3) {
-        document.getElementById(typeId).style="text-decoration: none; color: gray; font-weight: bold;";
-    }
-    
-    if (Tval == 1) {
-       document.getElementById('typeName').innerHTML="一般轉帳模式";
-       document.searchbox.FeeCode.value = "";
-       document.getElementById('enterFee').style.display = "none";
-       document.getElementById('enterBank').style.display = "block";
-       document.getElementById('enterAmount').style.display = "block";
-       document.getElementById('AmountDes').style.display = "block";
-       document.getElementById('AmountName').innerHTML = "轉帳金額：";
-       document.getElementById('ItemName').innerHTML = "收款帳號：";
-       document.getElementById('enterMemo').style.display = "block";
-       document.searchbox.AccNo.type = "number";
-       document.getElementById('otherServices').style.display = "none";
-       document.getElementById('enterItem').style.display = "block";
-       document.getElementById('enterSunny').style.display = "none";
-    } else if (Tval == 2) {
-       document.getElementById('typeName').innerHTML="繳費模式";
-       document.getElementById('enterFee').style.display = "block";
-       document.searchbox.BankCode.value = "";
-       document.getElementById('enterBank').style.display = "none";
-       document.getElementById('enterAmount').style.display = "block";
-       document.getElementById('AmountDes').style.display = "none";
-       document.getElementById('AmountName').innerHTML = "繳費金額：";
-       document.getElementById('ItemName').innerHTML = "銷帳編號：";
-       document.getElementById('enterMemo').style.display = "block";
-       document.searchbox.AccNo.type = "text";
-       document.getElementById('otherServices').style.display = "none";
-       //alert('【重要公告】\n本功能僅供遺失帳單時使用，請如實填寫繳費資料。\n若有自行竄改帳單條碼或金額者，請自負可能偽造文書之法律責任。\n本站僅提供條碼產製之功能，供一般人輸入正確資料之正常合法使用。\n使用者在送出交易前可於銀行APP畫面再次確認交易內容。\n若有爭議，本站及其作者概不負任何法律責任。');
-       //alert('=======繳費注意事項======= \n1. 繳費功能屬於B2C金流，手續費由收費單位制定，且不適用小額轉帳免手續費優惠！ \n\n2. 帳單進行拆單繳費，雖可以成功完成交易，但不一定可以銷帳；部份帳單須金額相符才能入帳，請您先向收費單位確認。 \n\n3. 台水帳單請輸入不包括 "-" 字的水號，共11位英數字。同一水號每天限繳費一次，重複繳費將無法入帳。');
-       document.getElementById('enterItem').style.display = "block";
-       document.getElementById('enterSunny').style.display = "none";
-    } else if (Tval == 3) {
-       document.getElementById('typeName').innerHTML="t-wallet 模式";
-       document.searchbox.FeeCode.value = "";
-       document.getElementById('enterFee').style.display = "none";
-       document.getElementById('enterBank').style.display = "";
-       document.searchbox.Amount.value = "";
-       document.getElementById('enterAmount').style.display = "none";
-       document.getElementById('ItemName').innerHTML = "收款帳號：";
-       document.getElementById('enterMemo').style.display = "block";
-       document.searchbox.AccNo.type = "number";
-       document.getElementById('otherServices').style.display = "none";
-       document.getElementById('enterItem').style.display = "block";
-       document.getElementById('enterSunny').style.display = "none";
-    } else {
-       document.getElementById('typeName').innerHTML="其他產品";
-       document.searchbox.FeeCode.value = "";
-       document.getElementById('enterFee').style.display = "none";
-       document.getElementById('enterBank').style.display = "none";
-       document.getElementById('enterAmount').style.display = "none";
-       document.getElementById('enterMemo').style.display = "none";
-       document.searchbox.AccNo.type = "number";
-       document.getElementById('otherServices').style.display = "block";
-       document.getElementById('enterItem').style.display = "none";
-       document.getElementById('enterSunny').style.display = "none";
-    }
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
 }
-
-//額外繳費說明
-function feeCheck() {
-    if (document.searchbox.FeeCode.value.substring(4,8) == '004C') {
-        if(confirm('中華電信繳費處於【測試階段】，不一定能入帳，請自行斟酌使用！\n\n銷帳編號取得方式請參考PTT 鄉民 aiyowaya 在 Bank_Service 板的說明。\n\n按確定前往該說明網頁，按取消留在此頁面！')) {
-        window.open('https://www.ptt.cc/bbs/Bank_Service/M.1586339056.A.44F.html', "_blank")
-        }
-    } else if (document.searchbox.FeeCode.value.substring(4,8) == '0041') {
-        alert('請輸入「銷帳編號」（而非「繳款單編號」）！');
-    } else if (document.searchbox.FeeCode.value.substring(4,8) == '0061') {
-        alert('台水請輸入水號英數字共11碼。請勿輸入「北水」帳單！');
-    } else if (document.searchbox.FeeCode.value.substring(4,8) == '007A') {
-        alert('一銀信用卡繳款，可輸入「卡號」或「存戶編號」共16位。');
-    } else if (document.searchbox.FeeCode.value.substring(4,8) == '008A') {
-        alert('華南信用卡繳款，可輸入「卡號」或「繳款編號」共16位。');
-    } else if (document.searchbox.FeeCode.value.substring(4,8) == '008B') {
-        alert('樂天信用卡繳款，請輸入信用卡帳單9519開頭之16碼銷帳編號。\n\n樂天使用華南銀行通路，故繳費名稱及代理行將顯示「華南銀行」。');
-    } else if (document.searchbox.FeeCode.value.substring(4,8) == '009A') {
-        alert('彰銀信用卡繳款，請輸入帳單上的「14位數」ATM轉帳號碼（該帳號末8碼應與您身分證字號末8碼相同，請勿輸入「第二段繳款條碼」！）');
-    } else if (document.searchbox.FeeCode.value.substring(4,8) == '017T') {
-        alert('台灣之星請輸入「786000」+「帳戶編號10碼（非手機號碼）」共16位數字。');
-    } else if (document.searchbox.FeeCode.value.substring(4,8) == '103A') {
-        alert('新光卡費，一般卡請輸入「316」+「正卡持卡人身分證字號11碼（英文字母需轉換為數字：A=01、B=02、C=03依此類推）」；商務卡請輸入「316000」+「統一編號8碼」。');
-    } else if (document.searchbox.FeeCode.value.substring(4,8) == '805A') {
-        alert('遠銀卡費請輸入「529」+「正卡持卡人身分證字號11碼（英文字母需轉換為數字：A=01、B=02、C=03依此類推）」。');
-    } else if (document.searchbox.FeeCode.value.substring(4,8) == '807B') {
-        alert('永豐卡友請注意: \n\n1. 永豐已終止台灣Pay相關業務，惟部分銀行APP仍可使用此條碼繳款入帳，各銀行適用性請自行測試，若可正常掃碼則表示可以使用。\n\n2. 請輸入「信用卡卡號」或「00598+正卡持卡人身分證字號11碼（英文字母需轉換為數字：A=01、B=02、C=03依此類推）」。\n\n3. 若您名下只有「永豐美國運通卡」，將無法使用此功能繳費。（系統會顯示繳費成功，但實際上錢錢會消失，無法入帳');
-    } else if (document.searchbox.FeeCode.value.substring(4,8) == '000A') {
-        switchMode(4);toFrame('visa.html')
-    } else if (document.searchbox.FeeCode.value.substring(4,8) == '000B') {
-        switchMode(4);toFrame('ubot.html')
-    } else if (document.searchbox.FeeCode.value.substring(4,8) == '000C') {
-        switchMode(4);toFrame('cvs.html')
-    }
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; }
 }
-
-function GoQR() {
-    
-    //決定繳費類別
-    VType = document.searchbox.QRtype.value;
-    VAmount = document.searchbox.Amount.value;
-
-    if (VType == "2") {
-        VFeeValue = document.searchbox.FeeCode.value;
-        if (VFeeValue == "") {
-            alert('請選擇繳費項目！');
-            document.searchbox.FeeCode.focus();
-        } else if (VAmount == "") {
-            alert('請輸入繳費金額！');
-            document.searchbox.Amount.focus();
-        } else {
-            VBankCode = VFeeValue.substring(0,3);
-            VFeeCode = VFeeValue.substring(4,8);
-            VFeeName = VFeeValue.substring(9,VFeeValue.length);
-        }
-    } else {
-        VBankCode = document.searchbox.BankCode.value.substring(0,3);
-        if (isNaN(VBankCode) || VBankCode.length < 3) {
-            alert('銀行代碼請入 3 位數數字！');
-            document.searchbox.BankCode.focus();
-        }
-    }
-
-    //資料檢查
-    if (self.innerWidth >= 992 && 1 == 2 && document.getElementById('g-recaptcha-response').value == '') {
-        alert('為防止大量查詢導致 Google 暫停本站服務，請您先完成機器人驗證！')
-    } else if (!isNaN(VBankCode) && VBankCode.length == 3) {
-    
-        VMemo = document.searchbox.Memo.value;
-        VLimited = 0; 
-        VSave = document.searchbox.LimitedTime.value;
-        
-        //轉帳金額
-        if (VAmount == "") {
-            QString_a = "";
-            document.getElementById('lowerText').innerHTML = VMemo;
-        } else {
-            RAmount = VAmount++;
-            SAmount = RAmount--;
-            QString_a = "%26D1%3D"+SAmount+"00";
-            document.getElementById('lowerText').innerHTML = VMemo+"－金額："+SAmount;
-        }
-        
-        //備註資料
-        if (VMemo == "") {
-            QString_m = "";
-        } else {
-            RMemo = encodeURIComponent(VMemo);
-            QString_m = "%26D9%3D"+RMemo;
-        }
-        
-        if (VType == "1") {
-            VAccNo = ("0000000000000000" + document.searchbox.AccNo.value).substr(-16,16);
-            //檢查是否為陽信 Sunny Pay
-            if (VLimited == "1") {
-                //臭陽信銀不遵守QR共通標準，只能加上這個語法!
-                EString = "TWQRP%3A%2F%2F"+VBankCode+"NTTransfer%2F158%2F02%2FV1%3FD6%3D"+VAccNo+"%26D5%3D"+VBankCode+QString_a+QString_m+"%26D10%3D901";
-                QString = encodeURIComponent(EString);
-                LinkStr = "https://api.qrserver.com/v1/create-qr-code/?size=400x400&data="+QString;
-            } else {
-                QString = "TWQRP%3A%2F%2F"+VBankCode+"NTTransfer%2F158%2F02%2FV1%3FD6%3D"+VAccNo+"%26D5%3D"+VBankCode+QString_a+QString_m+"%26D10%3D901";
-                LinkStr = "https://api.qrserver.com/v1/create-qr-code/?size=400x400&data="+QString;
-            }
-        } else if (VType == "3") {
-            VAccNo = ("0000000000000000" + document.searchbox.AccNo.value).substr(-16,16);
-            //舊版 t-wallet
-            EString = VBankCode+"&"+VAccNo+"&10000U89886971602720396039";
-            QString = encodeURIComponent(EString);
-            LinkStr = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data="+QString;
-        } else if (VType == "2") {
-            VAccNo = document.searchbox.AccNo.value;
-            switch(VFeeCode) {
-                case "0040":
-                    PartialString="D3=AT65E2NDwehQ&D10=901&D11=00,0040040376980850178184719006041813&D15=000&D16=國民年金保險費&D12=99991231235959";
-                    Spec="Regular";
-                    break;
-                case "0041":
-                    PartialString="D3=AWV3cihi1B9q&D10=901&D11=00,0040040862840750238157236400155808&D15=000&D8=個人繳款單";
-                    Spec="NHI";
-                    break;
-                case "004C":
-                    PartialString="D3=AdAmrC93bHxt&D11=00,0040049697993350228114739400067805&D15=000&D14=5,0903,95,090325080";
-                    Spec="Regular";
-                    break;
-                case "0061":
-                    PartialString="D3=ASap8GBcaZae&D4=99991231&D8=水費帳單&D10=901&D11=00,0060065224244455005500000100161803&D14=2,FN046286,201903";
-                    Spec="Water";
-                    break;
-                case "006A":
-                    PartialString="D3=ARCD0UqJMB6l&D11=00,0060067079912831443144000100170003&D15=000";
-                    Spec="Regular";
-                    break;
-                case "007A":
-                    PartialString="D3=Ae/pdiFSI3Ke&D11=00,0070071000081770110685007600817003&D15=000";
-                    Spec="Regular";
-                    break;
-                    //&D16=第一銀行信用卡費
-                case "007G":
-                    PartialString="D3=Ac4eLFwMl5pw&D11=00,0070071000319850020560013703198805&D15=0000&D16=亞太電信";
-                    Spec="Regular";
-                    break;
-                    //&D16=亞太電信
-                case "008A":
-                    PartialString="D3=Ac98MPe0FDlt&D11=00,0080081000005803000100012800058003&D15=000";
-                    Spec="Regular";
-                    break;
-                    //&D4=99991231&D8=華銀信用卡費&D16=華銀信用卡費&D12=99991231235959&D10=901
-                case "008B":
-                    PartialString="D3=Ac98MPe0FDlt&D11=00,0080081000005803000100012800058003&D15=000";
-                    Spec="Regular";
-                    break;
-                    //&D4=99991231&D8=華銀信用卡費&D16=華銀信用卡費&D12=99991231235959&D10=901
-                case "009A":
-                    PartialString="D3=Af70SVlXU70v&D11=00,0099910000204040019001999900204003&D15=000";
-                    Spec="Regular";
-                    break;
-                    //&D16=信用卡費
-                case "017A":
-                    PartialString="D3=AQefGD3amu6l&D11=00,0170171126683296001000000100112003&D15=000";
-                    Spec="Regular";
-                    break;
-                    //&D12=29991231235959&D4=99991231
-                case "017T":
-                    PartialString="D3=AaK0ZafgvcDL&D11=00,0170171170769567001000078600956805&D15=000";
-                    Spec="Regular";
-                    break;
-                case "103A":
-                    PartialString="D3=Ac5FpKui64Zz&D11=00,1039910000104040011030999900104003";
-                    Spec="Regular";
-                    break;
-                    //&D16=新光銀行信用卡繳款－ＶＩＳＡ　ＱＲ&D10=901
-                case "805A":
-                    PartialString="D3=AfAEmVIr4NSI&D11=00,8059910000069090010001999900069003&D15=000";
-                    Spec="Regular";
-                    break;
-                    //&D12=29991231235959&D4=99991231
-                case "807A":
-                    PartialString="D3=ARoA3fZ0L+Gs&D11=00,8078072559276081058105000103400003&D15=000";
-                    Spec="Regular";
-                    break;
-                    //&D12=29991231235959&D4=99991231&D16=永豐信用卡帳單繳費
-                case "807B":
-                    PartialString="D3=ARoA3fZ0L+Gs&D11=00,8078072559276081058105000103400003&D15=000";
-                    Spec="Sinopa";
-                    break;
-            }
-            
-            URIString = "TWQRP://"+VFeeName+"/158/03/V1?"+PartialString+"&D1="+SAmount+"00&D7="+VAccNo;
-            
-            if (Spec == "Water") {
-                WString = "https://www.water.gov.tw/member_mobilesearch_act.aspx?";
-                EString = WString + encodeURIComponent(URIString);
-            } else if (Spec == "Sinopa") {
-                SString = "https://paybill.sinopac.com/CreditCard/BarcodeQueryBill/"+VAccNo+"?";
-                EString = SString + encodeURIComponent(URIString);
-            } else if (Spec == "NHI") {
-                SString = "https://cloudicweb.nhi.gov.tw/nhiapp/PayBill/pay.aspx?billtype=02&billno="+VAccNo+"&billamt="+SAmount+"?";
-                EString = SString + encodeURIComponent(URIString);
-            } else {
-                EString = encodeURIComponent(URIString);
-            }
-            
-            //檢查是否為陽信 Sunny Pay (VLimited == "0")
-            if (VType != "2") {
-                QString = EString;
-            } else {
-                //臭陽信銀不遵守QR共通標準，只能加上這個語法!
-                QString = encodeURIComponent(EString);
-            }
-            
-            LinkStr = "https://api.qrserver.com/v1/create-qr-code/?size=400x400&data="+QString;
-
-        }
-
-        //產生QR
-        document.getElementById('ShowQR').src = LinkStr;
-        document.getElementById('bb').href = "https://api.qrserver.com/v1/create-qr-code/?size=400x400&data="+QString;
-        document.getElementById('bb').target = "_blank";
-        if (VType != "2") {
-            document.getElementById('QRC').value = decodeURIComponent(QString);
-        } else {
-            document.getElementById('QRC').value = decodeURIComponent(EString);
-        }
-        document.getElementById('upperText').innerHTML = "("+VBankCode+")-"+VAccNo;
-        
-        //記憶帳號
-        if (VSave == 1) {
-            key = localStorage.getItem('twpay_key');
-            if (key <= 98) {
-                key++;
-                localStorage.setItem('twpay_key', key);
-                if (VType == 2) {
-                    const account2 = {
-                        BankCode: document.searchbox.FeeCode.value.toString(),
-                        AccNo: document.searchbox.AccNo.value.toString(),
-                        Amount: document.searchbox.Amount.value.toString(),
-                        Memo: document.searchbox.Memo.value.toString(),
-                        Type: VType.toString(),
-                    }
-                    localStorage.setItem('twpay_ac_'+key, JSON.stringify(account2));
-                } else {
-                    const account1 = {
-                        BankCode: document.searchbox.BankCode.value.toString(),
-                        AccNo: document.searchbox.AccNo.value.toString(),
-                        Amount: document.searchbox.Amount.value.toString(),
-                        Memo: document.searchbox.Memo.value.toString(),
-                        Type: VType.toString(),   
-                    }
-                    localStorage.setItem('twpay_ac_'+key, JSON.stringify(account1));
-                }
-                document.getElementById('LtdFalse').checked = true;
-                alert('帳號儲存成功！');
-            } else {
-                alert('已達儲存帳號上限（99組），故此帳號並未儲存！\n請先用「管理已儲存帳號」功能刪除其他帳號後再試一次～');
-            }
-        }
-        
-        if (self.innerWidth >= 992) {
-            //grecaptcha.reset();
-        } else {
-            window.location.href="#QRanchor";
-        }
-        
-    }
+.card {
+  background: var(--card);
+  border-radius: 12px;
+  padding: 20px 24px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
 }
+.mode-switch a {
+  color: var(--primary);
+  text-decoration: none;
+  margin-right: 12px;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+.mode-switch a.active {
+  background: var(--primary);
+  color: #fff;
+  font-weight: bold;
+}
+label { display: block; margin: 12px 0 4px; font-weight: 600; }
+input, select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--input-bg);
+  color: var(--text);
+  font-size: 1rem;
+}
+input:focus, select:focus { outline: none; border-color: var(--primary); }
+.btn {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 1rem;
+  margin: 8px 8px 0 0;
+}
+.btn:hover { background: var(--primary-hover); }
+.btn-secondary { background: #6c757d; }
+.notes { color: var(--muted); font-size: .95rem; }
+.notes ol { padding-left: 20px; }
+.qr-area { text-align: center; }
+#ShowQR {
+  max-width: 280px;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  margin: 12px auto;
+  display: none;
+}
+.encoded {
+  margin-top: 12px;
+  font-size: .8rem;
+  word-break: break-all;
+  color: var(--muted);
+  background: var(--bg);
+  padding: 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  min-height: 40px;
+}
+.footer {
+  text-align: center;
+  margin-top: 32px;
+  color: var(--muted);
+  font-size: .9rem;
+}
+small { color: #c00; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>台灣Pay 共通性 QR Code 產生器</h1>
+    <button class="theme-toggle" onclick="toggleTheme()">🌙 深色模式</button>
+  </header>
 
+  <form name="searchbox" id="searchbox" onsubmit="GoQR(); return false;" action="javascript:void(0)">
+    <input type="hidden" name="QRtype" value="1">
+    <div class="layout">
+      <!-- 左側：表單 -->
+      <div class="card">
+        <div class="mode-switch">
+          <p>您目前使用的是： <strong id="typeName">一般轉帳模式</strong></p>
+          <p>切換模式：
+            <a href="javascript:switchMode(1);" id="type1" class="active">一般模式</a> |
+            <a href="javascript:switchMode(2);" id="type2">繳費模式</a>
+          </p>
+        </div>
 
-</script></head>
-
-<body onload='setTimeout(fb_width, 2000); ' jsaction="rcuQ6b:WYd;F9BhIf:uAM5ec;w047Tc:dj7Cne;wINJic:.CLIENT;gNyjzc:.CLIENT" jsmodel="gmV9qc" jscontroller="csphid"><div jsaction="rcuQ6b:WYd;l6SCDc:Pg9eo;CtzCwf:mHeCvf;J3QHMe:HI1Mdd;" jscontroller="d3CMr"><!--
-
-// Header 開始 //
-
---><div jsname="tiN4bf"><div class="M63kCb"></div><div class="fktJzd AKpWA yMcSQd Ly6Unf G9Qloe KuNac fOU46b" jsname="UzWXSb"><header id="atIdViewHeader"><div class="BbxBP G8QRnc K5Zlne" jsaction="rcuQ6b:JdcaS;eJOBBb:JdcaS;l7cyfd:ywL4Jf;jLKRTe:ywL4Jf; keydown:Hq2uPe; wheel:Ut4Ahc;" jscontroller="b8h9xd" data-top-navigation="true">
-    
-    
-    <nav class="JzO0Vc" id="yuynLe" role="navigation" style="display: none;" jsname="ihoMLd" jsaction="transitionend:UD2r5"><a class="Zjiec" href="#"><span style="color:white;"><font face="微軟正黑體">台灣</font> Pay　<font face="微軟正黑體">共通性</font> QR code <font face="微軟正黑體">產生器</font></span></a></nav><div class="VLoccc K5Zlne QDWEj" aria-hidden="false" jsname="rtFGi" style="background: rgba(48, 48, 51, 0.8);"><div class="Pvc6xe"><div class="TlfmSc" jsname="I8J07e"><a tabindex="0" class="GAuSPc" aria-hidden="false" href="//i-tw.org/twpay/" jsname="jIujaf"><span class="QTKDff" style="color:white;"><font face="微軟正黑體">台灣 Pay 產生器 (J大產生器)</font></span></a></div></div></div></header><!--
-    
-    //Header結束//
-    
-    --><div class="UtePc RCETm" role="main" aria-hidden="false" jsaction="Jddzq: Ffcznf;rcuQ6b:WYd;" jscontroller="oVfKv"><section class="yaqOZd lQAHbd" id="h.p_YpqNvoDGjJsE"><div class="yaqOZd IFuOkc"></div><div class="mYVXT"><div tabindex="-1" class="LS81yb VICjCf"><div class="hJDwNd-AhqUyc-uQSCkd purZT-AhqUyc-II5mzb pSzOP-AhqUyc-qWD73c JNdkSc"><div class="oKdM2c"><div class="hJDwNd-AhqUyc-uQSCkd jXK9ad D2fZ2 OjCsFc wHaque GNzUNc" id="h.p_QSBq-Hu2jJsA"><div class="jXK9ad-SmKAyb jXK9ad-SmKAyb-c4YZDc"><div class="tyJCtd mGzaTb baZpAe"><h1 class="zfr3Q duRjpb" id="h.p_0ATasZr-jJsD" style="font-size: 2.0em;"><B><!--//在這裡輸入區塊標題//--></B></h1></div></div></div></div></div></div></div></section><!--
-    
-    //功能區開始//
-    
-    --><form method="post" name="searchbox" id="searchbox" action="javascript:GoQR()"><input type="hidden" name="QRtype" value="1"><section class="yaqOZd" id="h.p_2GEO54C8ZWB3" style="padding: 0px;"><div class="yaqOZd IFuOkc"></div><div class="mYVXT"><div tabindex="-1" class="LS81yb VICjCf"><div class="hJDwNd-AhqUyc-uQSCkd purZT-AhqUyc-II5mzb pSzOP-AhqUyc-qWD73c JNdkSc"><div class="oKdM2c"><div class="hJDwNd-AhqUyc-uQSCkd jXK9ad D2fZ2 OjCsFc wHaque GNzUNc" style="padding-top: 0px;" id="h.p_6LcZTDUvZWBt"><div class="jXK9ad-SmKAyb jXK9ad-SmKAyb-c4YZDc"><div class="tyJCtd mGzaTb baZpAe"><!--//大圖小圖廣告分割處，請刪除前方大圖//<div class="row"><div class="col-lg-3 col-md-2 hidden-sm hidden-xs"></div><div class="col-lg-6 col-md-8 col-sm-12 col-xs-12 no-alerts"><p class="zfr3Q" id="h.p_7BqvpxcxKKJj" align="center"><B><font size="2" face="微軟正黑體" color="black">廣　告</font></B></P><a href="https://i-tw.org/home/blog/itaiwan" target="blank"><img src="https://i-tw.org/img/10.png" width="100%" style="border:2px solid #339"></a></div><div class="col-lg-3 col-md-2 hidden-sm hidden-xs"></div></div>//大圖小圖廣告分割處，請刪除前方大圖//--><div class="hidden-lg hidden-md hidden-sm hidden-xs" style="font-family: 'Philosopher', serif; display: none;"><p class="zfr3Q" id="h.p_7BqvpxcxKKJj" align="center"><B><font size="3" face="微軟正黑體">廣　告</font></B></P><p align="center"><a href="https://momo.dm/qy6fM6" target="_blank"><img width="200px" height="200px" src="assets/image/momo.png" /></a><BR><a style="z-index: 999; position: relative; top: -35px;"><BR><font size="2">點圖辦富邦 MOMO 聯名卡，現賺 200 mo 幣！</font></a></P></div><!--
-
-    //首頁輪播圖結束//
-
-//--><div class="row"><div class="col-lg-4 col-md-4 col-sm-6 col-xs-12"><!--
-        
-        //表單開始//
-        
-        //--><p class="zfr3Q" id="h.p_7BqvpxcxKKJj" style="font-family: '微軟正黑體';"><B><font color="blue">您目前使用的是： <font color="#000099" id="typeName">一般轉帳模式</font></font></B><BR><small style="color:#770000;">切換模式為：<a href="javascript:switchMode(1);" id="type1" style="text-decoration: none; color: gray; font-weight: bold;">一般模式</a> | <a href="javascript:switchMode(2);" id="type2">繳費模式</a><!-- | <a href="javascript:switchMode(4);" id="type4">其他產品</a>//--></small></p><P class="zfr3Q" id="otherServices" style="font-family: '微軟正黑體'; display: none;"><small>— 金融條碼服務 —<BR></small><B>█ <a href="javascript:void(0);" onClick="toFrame('visa.html')"><font color="#000099" style="text-decoration: none;">VISA金融卡繳卡費網址產生器</font></a><small> (含豐錢包)</small><BR>█ <a href="javascript:void(0);" onClick="toFrame('ubot.html')"><font color="#000099" style="text-decoration: none;">LINE Pay繳卡費條碼產生器</font></a><small>(聯邦/富邦/新光)</small><BR>█ <a href="javascript:void(0);" onClick="toFrame('cvs.html')"><font color="#000099" style="text-decoration: none;">超商通用繳費條碼產生器</font></a><small> (電費不適用)</small><BR>█ <a href="https://github.com/jefflin555/twpay" target="_blank"><font color="#000099" style="text-decoration: none;">台灣 Pay QR 產生器 API</font></a><small> (另開新視窗)</small><BR>█ <a href="javascript:switchMode(3);"><font color="#999999" style="text-decoration: none;">舊版 t-wallet 條碼產生器</font></a></B><small> (已終止服務)</small><!--</B><small><BR><BR>— 新戶辦卡優惠加碼（已過期） —<BR></small><B>█ <a href="javascript:void(0);" onClick="toFrame('refer.html')"><font color="#999999" style="text-decoration: none;">聯邦新戶辦賴點卡 本站加碼首刷400元</font></a><small><BR></small>█ <a href="javascript:void(0);" onClick="toFrame('sinopac_19')"><font color="#999999" style="text-decoration: none;">永豐新戶線上辦卡 首刷三筆599送600!</font></a><small><BR></small>█ <a href="https://service.standardchartered.com.tw/Campaign/mgm/mgm/BeRecommandedPP?mgmcode=AF222FF&utm_source=mgm&utm_medium=product&utm_term=credit-cards&utm_content=url&utm_campaign=cc" target="scb"><font color="#999999" style="text-decoration: none;">渣打新戶線上辦卡 刷滿600加碼送100</font></a><small><BR></small>█ <a href="javascript:void(0);" onClick="toFrame('jkos19')"><font color="#999999" style="text-decoration: none;">台新新戶辦街口聯名卡 任刷一筆送268</font></a><small><BR></small>█ <a href="javascript:void(0);" onClick="toFrame('esun19')"><font color="#999999" style="text-decoration: none;">新戶申辦玉山Only卡 爽爽賺NT$1,300</font></a>//--></B></P><p class="zfr3Q" id="enterBank" style="font-family: '微軟正黑體';"><BR><B>銀行代碼：</B><input type="text" list="banks" name="BankCode" class="content"><datalist id="banks"><option selected value="" disabled>請輸入銀行代號</option><optgroup label="=====本國銀行、信合社=====">
-               <option value="004臺灣銀行">004臺灣銀行</option>
-               <option value="005台灣土地銀行">005台灣土地銀行</option>
-               <option value="006合作金庫商業銀行">006合作金庫商業銀行</option>
-               <option value="007第一商業銀行">007第一商業銀行</option>
-               <option value="008華南商業銀行">008華南商業銀行</option>
-               <option value="009彰化商業銀行">009彰化商業銀行</option>
-               <option value="011上海商業儲蓄銀行">011上海商業儲蓄銀行</option>
-               <option value="012台北富邦商業銀行">012台北富邦商業銀行</option>
-               <option value="013國泰世華商業銀行">013國泰世華商業銀行</option>
-               <option value="016高雄銀行">016高雄銀行</option>
-               <option value="017兆豐國際商業銀行">017兆豐國際商業銀行</option>
-               <option value="018全國農業金庫">018全國農業金庫</option>
-               <option value="021花旗（台灣）銀行">021花旗（台灣）銀行</option>
-               <option value="040中華開發金控">040中華開發金控</option>
-               <option value="048王道商業銀行">048王道商業銀行</option>
-               <option value="050台灣中小企業銀行">050台灣中小企業銀行</option>
-               <option value="052渣打國際商業銀行">052渣打國際商業銀行</option>
-               <option value="053台中商業銀行">053台中商業銀行</option>
-               <option value="054京城商業銀行">054京城商業銀行</option>
-               <option value="081滙豐（台灣）商業銀行">081滙豐（台灣）商業銀行</option>
-               <option value="101瑞興商業銀行">101瑞興商業銀行</option>
-               <option value="102華泰商業銀行">102華泰商業銀行</option>
-               <option value="103台灣新光商業銀行">103台灣新光商業銀行</option>
-               <option value="104台北市第五信用合作社">104台北市第五信用合作社</option>
-               <option value="108陽信商業銀行">108陽信商業銀行</option>
-               <option value="114基隆市第一信用合作社">114基隆市第一信用合作社</option>
-               <option value="115基隆市第二信用合作社">115基隆市第二信用合作社</option>
-               <option value="118板信商業銀行">118板信商業銀行</option>
-               <option value="119淡水第一信用合作社">119淡水第一信用合作社</option>
-               <option value="120新北市淡水信用合作社">120新北市淡水信用合作社</option>
-               <option value="124宜蘭信用合作社">124宜蘭信用合作社</option>
-               <option value="127桃園縣桃園信用合作社">127桃園縣桃園信用合作社</option>
-               <option value="130新竹第一信用合作社">130新竹第一信用合作社</option>
-               <option value="132新竹第三信用合作社">132新竹第三信用合作社</option>
-               <option value="146台中市第二信用合作社">146台中市第二信用合作社</option>
-               <option value="147三信商業銀行">147三信商業銀行</option>
-               <option value="158彰化第一信用合作社">158彰化第一信用合作社</option>
-               <option value="161彰化第五信用合作社">161彰化第五信用合作社</option>
-               <option value="162彰化第六信用合作社">162彰化第六信用合作社</option>
-               <option value="163彰化第十信用合作社">163彰化第十信用合作社</option>
-               <option value="165彰化縣鹿港信用合作社">165彰化縣鹿港信用合作社</option>
-               <option value="178嘉義市第三信用合作社">178嘉義市第三信用合作社</option>
-               <option value="188台南第三信用合作社">188台南第三信用合作社</option>
-               <option value="204高雄市第三信用合作社">204高雄市第三信用合作社</option>
-               <option value="215花蓮第一信用合作社">215花蓮第一信用合作社</option>
-               <option value="216花蓮第二信用合作社">216花蓮第二信用合作社</option>
-               <option value="222澎湖縣第一信用合作社">222澎湖縣第一信用合作社</option>
-               <option value="223澎湖縣第二信用合作社">223澎湖縣第二信用合作社</option>
-               <option value="224金門縣信用合作社">224金門縣信用合作社</option>
-               <option value="803聯邦商業銀行">803聯邦商業銀行</option>
-               <option value="805遠東國際商業銀行">805遠東國際商業銀行</option>
-               <option value="806元大商業銀行">806元大商業銀行</option>
-               <option value="807永豐商業銀行">807永豐商業銀行</option>
-               <option value="808玉山商業銀行">808玉山商業銀行</option>
-               <option value="809凱基商業銀行">809凱基商業銀行</option>
-               <option value="810星展（台灣）商業銀行">810星展（台灣）商業銀行</option>
-               <option value="812台新國際商業銀行">812台新國際商業銀行</option>
-               <option value="815日盛國際商業銀行">815日盛國際商業銀行</option>
-               <option value="816安泰商業銀行">816安泰商業銀行</option>
-               <option value="822中國信託商業銀行">822中國信託商業銀行</option>
-               <option value="823將來銀行(Next Bank)">823將來銀行(Next Bank)</option>
-               <option value="824連線商業銀行(LINE Bank)">824連線商業銀行(LINE Bank)</option>
-               <option value="826樂天國際商業銀行">826樂天國際商業銀行</option>
-	         </optgroup><optgroup label="=====郵局=====">
-               <option value="700中華郵政股份有限公司">700中華郵政股份有限公司</option>
-            </optgroup><optgroup label="=====電子支付=====">
-               <option value="388全盈支付">388全盈支付</option>
-               <option value="389全支付">389全支付</option>
-               <option value="390悠遊付">390悠遊付</option>
-               <option value="391一卡通(iPassMoney)">391一卡通(iPassMoney)</option>
-               <option value="392愛金卡(icasH Pay)">392愛金卡(icasH Pay)</option>
-               <option value="393遠鑫電(HappyGo Pay)">393遠鑫電(HappyGo Pay)</option>
-               <option value="394國際連(PCHome)">394國際連(PCHome)</option>
-               <option value="395橘子支(Gama Pay)">395橘子支(Gama Pay)</option>
-               <option value="396街口付(JKOPay)">396街口付(JKOPay)</option>
-               <option value="397歐付寶(O'Pay)">397歐付寶(O'Pay)</option>
-               <option value="398簡單付(ezPay)">398簡單付(ezPay)</option>
-	        </optgroup><optgroup label="=====信用卡發行機構=====">
-               <option value="956財團法人聯合信用卡處理中心">956財團法人聯合信用卡處理中心</option>
-               <option value="960台灣樂天信用卡股份有限公司">960台灣樂天信用卡股份有限公司</option>
-               <option value="975台灣美國運通國際">975台灣美國運通國際</option>
-               <option value="978台灣永旺信用卡股份有限公司">978台灣永旺信用卡股份有限公司</option>
-	          </optgroup><optgroup label="=====農漁會、農金中心=====">
+        <p id="enterBank">
+          <label>銀行代碼：</label>
+          <input type="text" list="banks" name="BankCode" placeholder="請輸入或選擇銀行代號" required>
+          <datalist id="banks">
+            <!-- 完整銀行列表（與原版相同） -->
+            <option value="004臺灣銀行">004臺灣銀行</option>
+            <option value="005台灣土地銀行">005台灣土地銀行</option>
+            <option value="006合作金庫商業銀行">006合作金庫商業銀行</option>
+            <option value="007第一商業銀行">007第一商業銀行</option>
+            <option value="008華南商業銀行">008華南商業銀行</option>
+            <option value="009彰化商業銀行">009彰化商業銀行</option>
+            <option value="011上海商業儲蓄銀行">011上海商業儲蓄銀行</option>
+            <option value="012台北富邦商業銀行">012台北富邦商業銀行</option>
+            <option value="013國泰世華商業銀行">013國泰世華商業銀行</option>
+            <option value="016高雄銀行">016高雄銀行</option>
+            <option value="017兆豐國際商業銀行">017兆豐國際商業銀行</option>
+            <option value="018全國農業金庫">018全國農業金庫</option>
+            <option value="021花旗（台灣）銀行">021花旗（台灣）銀行</option>
+            <option value="040中華開發金控">040中華開發金控</option>
+            <option value="048王道商業銀行">048王道商業銀行</option>
+            <option value="050台灣中小企業銀行">050台灣中小企業銀行</option>
+            <option value="052渣打國際商業銀行">052渣打國際商業銀行</option>
+            <option value="053台中商業銀行">053台中商業銀行</option>
+            <option value="054京城商業銀行">054京城商業銀行</option>
+            <option value="081滙豐（台灣）商業銀行">081滙豐（台灣）商業銀行</option>
+            <option value="101瑞興商業銀行">101瑞興商業銀行</option>
+            <option value="102華泰商業銀行">102華泰商業銀行</option>
+            <option value="103台灣新光商業銀行">103台灣新光商業銀行</option>
+            <option value="104台北市第五信用合作社">104台北市第五信用合作社</option>
+            <option value="108陽信商業銀行">108陽信商業銀行</option>
+            <option value="114基隆市第一信用合作社">114基隆市第一信用合作社</option>
+            <option value="115基隆市第二信用合作社">115基隆市第二信用合作社</option>
+            <option value="118板信商業銀行">118板信商業銀行</option>
+            <option value="119淡水第一信用合作社">119淡水第一信用合作社</option>
+            <option value="120新北市淡水信用合作社">120新北市淡水信用合作社</option>
+            <option value="124宜蘭信用合作社">124宜蘭信用合作社</option>
+            <option value="127桃園縣桃園信用合作社">127桃園縣桃園信用合作社</option>
+            <option value="130新竹第一信用合作社">130新竹第一信用合作社</option>
+            <option value="132新竹第三信用合作社">132新竹第三信用合作社</option>
+            <option value="146台中市第二信用合作社">146台中市第二信用合作社</option>
+            <option value="147三信商業銀行">147三信商業銀行</option>
+            <option value="158彰化第一信用合作社">158彰化第一信用合作社</option>
+            <option value="161彰化第五信用合作社">161彰化第五信用合作社</option>
+            <option value="162彰化第六信用合作社">162彰化第六信用合作社</option>
+            <option value="163彰化第十信用合作社">163彰化第十信用合作社</option>
+            <option value="165彰化縣鹿港信用合作社">165彰化縣鹿港信用合作社</option>
+            <option value="178嘉義市第三信用合作社">178嘉義市第三信用合作社</option>
+            <option value="188台南第三信用合作社">188台南第三信用合作社</option>
+            <option value="204高雄市第三信用合作社">204高雄市第三信用合作社</option>
+            <option value="215花蓮第一信用合作社">215花蓮第一信用合作社</option>
+            <option value="216花蓮第二信用合作社">216花蓮第二信用合作社</option>
+            <option value="222澎湖縣第一信用合作社">222澎湖縣第一信用合作社</option>
+            <option value="223澎湖縣第二信用合作社">223澎湖縣第二信用合作社</option>
+            <option value="224金門縣信用合作社">224金門縣信用合作社</option>
+            <option value="700中華郵政股份有限公司">700中華郵政股份有限公司</option>
+            <option value="803聯邦商業銀行">803聯邦商業銀行</option>
+            <option value="805遠東國際商業銀行">805遠東國際商業銀行</option>
+            <option value="806元大商業銀行">806元大商業銀行</option>
+            <option value="807永豐商業銀行">807永豐商業銀行</option>
+            <option value="808玉山商業銀行">808玉山商業銀行</option>
+            <option value="809凱基商業銀行">809凱基商業銀行</option>
+            <option value="810星展（台灣）商業銀行">810星展（台灣）商業銀行</option>
+            <option value="812台新國際商業銀行">812台新國際商業銀行</option>
+            <option value="815日盛國際商業銀行">815日盛國際商業銀行</option>
+            <option value="816安泰商業銀行">816安泰商業銀行</option>
+            <option value="822中國信託商業銀行">822中國信託商業銀行</option>
+            <option value="823將來銀行(Next Bank)">823將來銀行(Next Bank)</option>
+            <option value="824連線商業銀行(LINE Bank)">824連線商業銀行(LINE Bank)</option>
+            <option value="826樂天國際商業銀行">826樂天國際商業銀行</option>
+            <!-- 電子支付 -->
+            <option value="388全盈支付">388全盈支付</option>
+            <option value="389全支付">389全支付</option>
+            <option value="390悠遊付">390悠遊付</option>
+            <option value="391一卡通(iPassMoney)">391一卡通(iPassMoney)</option>
+            <option value="392愛金卡(icasH Pay)">392愛金卡(icasH Pay)</option>
+            <option value="393遠鑫電(HappyGo Pay)">393遠鑫電(HappyGo Pay)</option>
+            <option value="394國際連(PCHome)">394國際連(PCHome)</option>
+            <option value="395橘子支(Gama Pay)">395橘子支(Gama Pay)</option>
+            <option value="396街口付(JKOPay)">396街口付(JKOPay)</option>
+            <option value="397歐付寶(O'Pay)">397歐付寶(O'Pay)</option>
+            <option value="398簡單付(ezPay)">398簡單付(ezPay)</option>
+            <!-- 信用卡發行機構 -->
+            <option value="956財團法人聯合信用卡處理中心">956財團法人聯合信用卡處理中心</option>
+            <option value="960台灣樂天信用卡股份有限公司">960台灣樂天信用卡股份有限公司</option>
+            <option value="975台灣美國運通國際">975台灣美國運通國際</option>
+            <option value="978台灣永旺信用卡股份有限公司">978台灣永旺信用卡股份有限公司</option>
+            <!-- 農漁會等（可依需要再補，原版很長，這裡先放主要的，完整可從原檔複製） -->
                <option value="512南農中心（雲林區漁會）">512南農中心（雲林區漁會）</option>
                <option value="515南農中心（嘉義區漁會）">515南農中心（嘉義區漁會）</option>
                <option value="517南農中心（南市區漁會）">517南農中心（南市區漁會）</option>
@@ -730,62 +432,371 @@ function GoQR() {
                <option value="986內湖區農會">986內湖區農會</option>
                <option value="987南港區農會">987南港區農會</option>
                <option value="988木柵區農會">988木柵區農會</option>
-               <option value="989景美區農會">989景美區農會</option></optgroup></datalist><small><font color="red">*</font> (必填)</small></P><p class="zfr3Q" id="enterFee" style="font-family: '微軟正黑體'; display:none;"><BR><B>繳費類別：</B><select name="FeeCode" onchange="feeCheck()">
-    <option value="">請選擇費用名稱</option>
-    <optgroup label="==信用卡帳單==">
-      <option value="006,006A,合庫信用卡" style="color: blue;">006合作金庫 (免手續費)</option>
-      <option value="007,007A,信用卡費" style="color: blue;">007第一銀行 (免手續費)</option>
-      <option value="008,008A,華南銀行信用卡費" style="color: blue;">008華南銀行 (免手續費)</option>
-      <option value="009,009A,彰化銀行信用卡費" style="color: blue;">009彰化銀行 (免手續費)</option>
-      <option value="017,017A,兆豐商銀信用卡費">017兆豐商銀 (手續費:10元)</option>
-      <option value="103,103A,新光銀行信用卡繳款－ＶＩＳＡ　ＱＲ" style="color: blue;">103新光銀行 (免手續費)</option>
-      <option value="805,805A,遠東商銀信用卡繳款-VisaQRCode" style="color: blue;">805遠東商銀 (免手續費)</option><!--
-      <option value="807,807A,永豐信用卡帳單繳費" style="color: blue;">807永豐銀行 (台灣Pay專用，免手續費)</option>//-->
-      <option value="807,807B,永豐信用卡帳單繳費" style="color: blue;">807永豐銀行 (手續費:10元)</option><!--
-      <option value="008,008B,華南銀行信用卡費" style="color: blue;">960樂天信用卡 (免手續費)</option>//-->
-    </optgroup>
-    <optgroup label="==公用事業費==">
-      <option value="007,007G,電信費" style="color: blue;">亞太電信 (已併入遠傳)</option>
-      <option value="017,017T,台灣之星電信股份有限公司" style="color: blue;">台灣之星 (已併入TWM)</option>
-      <option value="006,0061,台灣自來水" style="color: blue;">台灣自來水  (免手續費)</option>
-    </optgroup>
-    <optgroup label="==政府保險費==">
-      <option value="004,0041,衛生福利部中央健康保險署">健保 (手續費:3元)</option>
-      <option value="004,0040,國保">國民年金 (手續費:3元)</option><!--
-      <option value="004,004C,中華電信費" style="color: blue;">中華電信費帳單 (免手續費)</option>
-    //--></optgroup><!--
-    <optgroup label="==稅==">
-      <option disabled="disabled">中華電信、台水系統異常，暫停服務</option>
-      <option value="000,0000,使用牌照稅" disabled="disabled">使用牌照稅 [即將開放]</option>
-      <option value="000,0000,房屋稅" disabled="disabled">房屋稅 [即將開放]</option>
-    </optgroup>    <optgroup label="==特殊繳費類別==">
-      <option value="000,000A,VISA繳卡費" style="color: blue;">VISA金融卡繳卡費 (免手續費)</option>
-      <option value="000,000B,LINEPay卡費" style="color: blue;">LINE Pay 繳卡費 (免手續費)</option>
-      <option value="000,000C,超商條碼">超商通用繳費條碼產生器</option>
-    </optgroup>
-//--></select><small><font color="red">*</font> (必填)</small></P><p id="enterItem" class="zfr3Q" id="h.p_7BqvpxcxKKJj" style="font-family: '微軟正黑體';"><BR><B id="ItemName">收款帳號：</B><input placeholder="請輸入轉入帳號" name="AccNo" maxlength="16" max="9999999999999999" required type="number" min="1"><small><font color="red">*</font> (必填)</small></P><p id="enterAmount" class="zfr3Q" style="font-family: '微軟正黑體';"><BR><B id="AmountName">轉帳金額：</B><input placeholder="請輸入轉帳金額" maxlength="7" max="9999999" min="1" name="Amount" type="number" pattern="[0-9]*"><BR><small id="AmountDes" style="color:#770000;">*金額留白可讓對方自行填寫，單筆限額200萬。</small></P><p id="enterMemo" class="zfr3Q" style="font-family: '微軟正黑體';"><BR><B>備註資料：</B><input placeholder="上限19個字元" maxlength="19" name="Memo"><BR></P><P class="zfr3Q" id="enterSunny" style="font-family: '微軟正黑體'; display: none;"><small style="color:#770000;"><BR><B><font color="#000099">是否設為常用帳號？</font></B> <label for="LtdFalse"><input type="radio" name="LimitedTime" value="0" id="LtdFalse" style="width: 15px; height: 15px;" checked /> 否</label>　<label for="LtdTrue"><input type="radio" name="LimitedTime" value="1" id="LtdTrue" style="width: 15px; height: 15px;" /> 是</label> (<a onclick="javascript:toFrame('saved.html')">管理常用帳號</a>)<!--*各轉出入行是否支援備註功能請依銀行公告為準。//--></P>
-</div><div class="col-lg-4 col-md-4 col-sm-6 col-xs-12" style="font-family: 'Philosopher', serif;"><P style="width: 100%;" class="zfr3Q" id="h.p_7BqvpxcxKKJj"><div style="float: left;"><B><font size="3" color="black" face="微軟正黑體">請詳閱注意事項：</font></B></div></P><P><small>
-    </small><BR><ol><li><font color="red">本服務需搭配「台灣Pay」或支援銀行之APP使用。</font></li><li>本服務之QR Code由Google API產生，本站不保證該條碼之正確性，請您於轉帳前務必確認資料正確無誤。</li><li>若因使用本服務導致任何財務損失，本站概不負任何法律責任。</li><li>跨行轉帳手續費減免優惠辦法及期限，悉依各銀行公告為準。</li><li>本站不會紀錄您提供的帳號資料，敬請放心使用。</li><li style="display:none;">感謝TZUYIC、iamchief、bobwalkerkao及【<a href="https://www.ewdna.com/" target="_blank">符碼記憶</a>】協助!</li></ol></P>
-<div name="hide_verification" class="hidden-xs" align="center" style="width: 100%"><!--<div class="g-recaptcha" data-sitekey="6LcwAzIUAAAAAOFyW5G7nHdHN0ST0uu2PE_N41yQ" data-theme="light"></div>//--></div><p align="center"><input type="submit" class="button" value="產生QR Code" id="QRanchor"> <input type="button" value="清除資料" style="width:100px;" onClick="formReset()" class="hidden-xs"></p></div><div class="col-lg-4 col-md-4 col-sm-12 col-xs-12" style="font-family: 'Philosopher', serif;"><p class="zfr3Q" id="h.p_7BqvpxcxKKJj" align="center" style="padding: 0;"><B><font size="3" face="微軟正黑體">QR Code產生區</font></B> (點圖放大)</P><p align="center"><a id="upperText" style="z-index: 999; position: relative;"></a><BR><a id="bb" href="#" target="_blank"><img name="ShowQR" id="ShowQR" width="200px" height="200px" src="cube.png" /></a><BR><a id="lowerText" style="z-index: 999; position: relative;" href="#"><BR><font size="2">尚未生成QR Code！</font></a></P></div></div></div></div></div></div></div></div></div></section></form></div><div class="Xpil1b"></div><!--
+               <option value="989景美區農會">989景美區農會</option>
+          </datalist>
+          <small>* (必填)</small>
+        </p>
 
-// Footer開始 //
+        <p id="enterFee" style="display:none;">
+          <label>繳費類別：</label>
+          <select name="FeeCode" onchange="feeCheck()">
+            <option value="">請選擇費用名稱</option>
+            <optgroup label="==信用卡帳單==">
+              <option value="006,006A,合庫信用卡" style="color:blue;">006合作金庫 (免手續費)</option>
+              <option value="007,007A,信用卡費" style="color:blue;">007第一銀行 (免手續費)</option>
+              <option value="008,008A,華南銀行信用卡費" style="color:blue;">008華南銀行 (免手續費)</option>
+              <option value="009,009A,彰化銀行信用卡費" style="color:blue;">009彰化銀行 (免手續費)</option>
+              <option value="017,017A,兆豐商銀信用卡費">017兆豐商銀 (手續費:10元)</option>
+              <option value="103,103A,新光銀行信用卡繳款－ＶＩＳＡ　ＱＲ" style="color:blue;">103新光銀行 (免手續費)</option>
+              <option value="805,805A,遠東商銀信用卡繳款-VisaQRCode" style="color:blue;">805遠東商銀 (免手續費)</option>
+              <option value="807,807B,永豐信用卡帳單繳費" style="color:blue;">807永豐銀行 (手續費:10元)</option>
+            </optgroup>
+            <optgroup label="==公用事業費==">
+              <option value="007,007G,電信費" style="color:blue;">亞太電信 (已併入遠傳)</option>
+              <option value="017,017T,台灣之星電信股份有限公司" style="color:blue;">台灣之星 (已併入TWM)</option>
+              <option value="006,0061,台灣自來水" style="color:blue;">台灣自來水 (免手續費)</option>
+            </optgroup>
+            <optgroup label="==政府保險費==">
+              <option value="004,0041,衛生福利部中央健康保險署">健保 (手續費:3元)</option>
+              <option value="004,0040,國保">國民年金 (手續費:3元)</option>
+            </optgroup>
+          </select>
+          <small>* (必填)</small>
+        </p>
 
---><footer class="BCtCv" jsaction="rcuQ6b:WYd;" jscontroller="BYGbod" data-create-site-url="" style="margin-top: 0px; background-color: #333333; border-top: 0px;"><!--
+        <p id="enterItem">
+          <label id="ItemName">收款帳號：</label>
+          <input name="AccNo" placeholder="請輸入轉入帳號" maxlength="16" required>
+        </p>
+        <p id="enterAmount">
+          <label id="AmountName">轉帳金額：</label>
+          <input name="Amount" type="number" placeholder="請輸入轉帳金額" min="1" max="9999999">
+          <small id="AmountDes">*金額留白可讓對方自行填寫，單筆限額200萬。</small>
+        </p>
+        <p id="enterMemo">
+          <label>備註資料：</label>
+          <input name="Memo" placeholder="上限19個字元" maxlength="19">
+        </p>
 
-// 底部裝飾圖 //
+        <p>
+          <button type="submit" class="btn">產生 QR Code</button>
+          <button type="button" class="btn btn-secondary" onclick="formReset()">清除資料</button>
+        </p>
+      </div>
 
---><section style="height: 1px;" class="yaqOZd LB7kq cJgDec tpmmCb O13XJf SBrW1" id="h.p_0bPgXg34bw36"><div class="Nu95r"><div class="yaqOZd IFuOkc" style="background-position: center; transform: translate3d(0px, 0px, 0px); background-size: cover; height: 1px;" jsname="LQX2Vd"></div></div><div class="mYVXT"><div tabindex="-1" class="LS81yb VICjCf"><div class="hJDwNd-AhqUyc-uQSCkd purZT-AhqUyc-II5mzb pSzOP-AhqUyc-qWD73c JNdkSc"><div class="oKdM2c"><div class="hJDwNd-AhqUyc-ibL1re jXK9ad D2fZ2 OjCsFc wHaque L6cTce-purZT L6cTce-pSzOP"><div class="jXK9ad-SmKAyb jXK9ad-SmKAyb-c4YZDc"><div class="tyJCtd baZpAe"></div></div></div><div class="hJDwNd-AhqUyc-OiUrBf jXK9ad D2fZ2 OjCsFc wHaque GNzUNc" id="h.p_dkDNRVvRbw3_"><div class="jXK9ad-SmKAyb jXK9ad-SmKAyb-c4YZDc"><div class="tyJCtd mGzaTb baZpAe lkHyyc"><h2 class="zfr3Q duRjpb" id="h.p_oQc4mEa8bw4I" style="text-align: center; font-size: 2.0em;"><B><font color="#DDDDDD">QR編碼內容顯示框</B><BR><small>(點一下可複製編碼內容)</small><BR><input id="QRC" style="width:100%; background:transparent; border:none; text-align:center; font-size: 0.65em; color:#FF9999; font-weight: lighter; font-family: sans-serif;" value="" onClick="this.select(); document.execCommand('copy'); alert('已經複製編碼內容~');" readonly /><BR><B>謹慎理財 信用至上</B></font></h2></div></div></div><div class="hJDwNd-AhqUyc-ibL1re jXK9ad D2fZ2 OjCsFc wHaque L6cTce-purZT L6cTce-pSzOP"><div class="jXK9ad-SmKAyb jXK9ad-SmKAyb-c4YZDc"><div class="tyJCtd baZpAe"></div></div></div></div></div></div></div></section><!--
+      <!-- 右側：注意事項 + QR -->
+      <div class="card">
+        <h3>請詳閱注意事項：</h3>
+        <div class="notes">
+          <ol>
+            <li style="color:#c00;">本服務需搭配「台灣Pay」或支援銀行之APP使用。</li>
+            <li>QR Code由<strong>本機產生</strong>，請於轉帳前確認資料正確無誤。</li>
+            <li>若因使用本服務導致任何財務損失，本站概不負任何法律責任。</li>
+            <li>跨行轉帳手續費減免優惠辦法及期限，悉依各銀行公告為準。</li>
+            <li>本站不會紀錄您提供的帳號資料，敬請放心使用（常用帳號僅存在您的瀏覽器 localStorage）。</li>
+          </ol>
+        </div>
 
-// 版權資訊 //
+        <div class="qr-area" id="QRanchor">
+          <h3>QR Code 產生區</h3>
+          <div id="upperText"></div>
+          <img id="ShowQR" alt="QR Code">
+          <div id="lowerText">尚未生成 QR Code！</div>
+          <div id="QRC" class="encoded" onclick="copyEncoded()" title="點擊複製編碼內容"></div>
+          <button type="button" class="btn" id="downloadBtn" style="display:none;" onclick="downloadQR()">下載 QR Code (PNG)</button>
+        </div>
+      </div>
+    </div>
+  </form>
 
--->
-    <!-- Bootstrap core JavaScript
-    ================================================== -->
-    <!-- Placed at the end of the document so the pages load faster -->
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.1/jquery.min.js"></script>
-    <script src="../isc/2017/js/bootstrap.js"></script>
-    <script src="../isc/2017/js/wow.js"></script>
-    <script>
-      new WOW().init();
-    </script>
-</body></html>
+  <div class="footer">
+    <p>謹慎理財 信用至上</p>
+    <p>原作者：PTT 鄉民 J大 (jefflin555)　｜　重新設計版本</p>
+  </div>
+</div>
+
+<script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+// ===== 主題切換 =====
+function toggleTheme() {
+  const html = document.documentElement;
+  const current = html.getAttribute('data-theme') || 'light';
+  const next = current === 'light' ? 'dark' : 'light';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('theme', next);
+  document.querySelector('.theme-toggle').textContent = next === 'dark' ? '☀️ 淺色模式' : '🌙 深色模式';
+}
+(function initTheme() {
+  const saved = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.documentElement.setAttribute('data-theme', saved);
+  document.querySelector('.theme-toggle').textContent = saved === 'dark' ? '☀️ 淺色模式' : '🌙 深色模式';
+})();
+
+// ===== 原有功能函式（保留邏輯，僅改 QR 顯示） =====
+function formReset() {
+  document.forms[0].reset();
+  document.getElementById('QRC').textContent = '';
+  document.getElementById('ShowQR').style.display = 'none';
+  document.getElementById('ShowQR').src = '';
+  document.getElementById('upperText').innerHTML = '';
+  document.getElementById('lowerText').innerHTML = '尚未生成 QR Code！';
+  document.getElementById('downloadBtn').style.display = 'none';
+}
+
+function switchMode(Tval) {
+  document.getElementById('type1').classList.remove('active');
+  document.getElementById('type2').classList.remove('active');
+  document.searchbox.QRtype.value = Tval;
+  const typeId = 'type' + Tval;
+  if (document.getElementById(typeId)) document.getElementById(typeId).classList.add('active');
+
+  if (Tval == 1) {
+    document.getElementById('typeName').innerHTML = '一般轉帳模式';
+    document.getElementById('enterFee').style.display = 'none';
+    document.getElementById('enterBank').style.display = 'block';
+    document.getElementById('enterAmount').style.display = 'block';
+    document.getElementById('AmountDes').style.display = 'block';
+    document.getElementById('AmountName').innerHTML = '轉帳金額：';
+    document.getElementById('ItemName').innerHTML = '收款帳號：';
+    document.getElementById('enterMemo').style.display = 'block';
+    document.searchbox.AccNo.type = 'number';
+  } else if (Tval == 2) {
+    document.getElementById('typeName').innerHTML = '繳費模式';
+    document.getElementById('enterFee').style.display = 'block';
+    document.getElementById('enterBank').style.display = 'none';
+    document.getElementById('enterAmount').style.display = 'block';
+    document.getElementById('AmountDes').style.display = 'none';
+    document.getElementById('AmountName').innerHTML = '繳費金額：';
+    document.getElementById('ItemName').innerHTML = '銷帳編號：';
+    document.getElementById('enterMemo').style.display = 'block';
+    document.searchbox.AccNo.type = 'text';
+  }
+}
+
+//額外繳費說明
+function feeCheck() {
+    if (document.searchbox.FeeCode.value.substring(4,8) == '004C') {
+        if(confirm('中華電信繳費處於【測試階段】，不一定能入帳，請自行斟酌使用！\n\n銷帳編號取得方式請參考PTT 鄉民 aiyowaya 在 Bank_Service 板的說明。\n\n按確定前往該說明網頁，按取消留在此頁面！')) {
+        window.open('https://www.ptt.cc/bbs/Bank_Service/M.1586339056.A.44F.html', "_blank")
+        }
+    } else if (document.searchbox.FeeCode.value.substring(4,8) == '0041') {
+        alert('請輸入「銷帳編號」（而非「繳款單編號」）！');
+    } else if (document.searchbox.FeeCode.value.substring(4,8) == '0061') {
+        alert('台水請輸入水號英數字共11碼。請勿輸入「北水」帳單！');
+    } else if (document.searchbox.FeeCode.value.substring(4,8) == '007A') {
+        alert('一銀信用卡繳款，可輸入「卡號」或「存戶編號」共16位。');
+    } else if (document.searchbox.FeeCode.value.substring(4,8) == '008A') {
+        alert('華南信用卡繳款，可輸入「卡號」或「繳款編號」共16位。');
+    } else if (document.searchbox.FeeCode.value.substring(4,8) == '008B') {
+        alert('樂天信用卡繳款，請輸入信用卡帳單9519開頭之16碼銷帳編號。\n\n樂天使用華南銀行通路，故繳費名稱及代理行將顯示「華南銀行」。');
+    } else if (document.searchbox.FeeCode.value.substring(4,8) == '009A') {
+        alert('彰銀信用卡繳款，請輸入帳單上的「14位數」ATM轉帳號碼（該帳號末8碼應與您身分證字號末8碼相同，請勿輸入「第二段繳款條碼」！）');
+    } else if (document.searchbox.FeeCode.value.substring(4,8) == '017T') {
+        alert('台灣之星請輸入「786000」+「帳戶編號10碼（非手機號碼）」共16位數字。');
+    } else if (document.searchbox.FeeCode.value.substring(4,8) == '103A') {
+        alert('新光卡費，一般卡請輸入「316」+「正卡持卡人身分證字號11碼（英文字母需轉換為數字：A=01、B=02、C=03依此類推）」；商務卡請輸入「316000」+「統一編號8碼」。');
+    } else if (document.searchbox.FeeCode.value.substring(4,8) == '805A') {
+        alert('遠銀卡費請輸入「529」+「正卡持卡人身分證字號11碼（英文字母需轉換為數字：A=01、B=02、C=03依此類推）」。');
+    } else if (document.searchbox.FeeCode.value.substring(4,8) == '807B') {
+        alert('永豐卡友請注意: \n\n1. 永豐已終止台灣Pay相關業務，惟部分銀行APP仍可使用此條碼繳款入帳，各銀行適用性請自行測試，若可正常掃碼則表示可以使用。\n\n2. 請輸入「信用卡卡號」或「00598+正卡持卡人身分證字號11碼（英文字母需轉換為數字：A=01、B=02、C=03依此類推）」。\n\n3. 若您名下只有「永豐美國運通卡」，將無法使用此功能繳費。（系統會顯示繳費成功，但實際上錢錢會消失，無法入帳');
+    } else if (document.searchbox.FeeCode.value.substring(4,8) == '000A') {
+        switchMode(4);toFrame('visa.html')
+    } else if (document.searchbox.FeeCode.value.substring(4,8) == '000B') {
+        switchMode(4);toFrame('ubot.html')
+    } else if (document.searchbox.FeeCode.value.substring(4,8) == '000C') {
+        switchMode(4);toFrame('cvs.html')
+    }
+}
+
+function copyEncoded() {
+  const text = document.getElementById('QRC').textContent;
+  if (!text) return;
+  navigator.clipboard.writeText(text).then(() => alert('已經複製編碼內容~'));
+}
+
+function downloadQR() {
+  const img = document.getElementById('ShowQR');
+  if (!img.src) return;
+  const a = document.createElement('a');
+  a.href = img.src;
+  a.download = 'TWPay-QR.png';
+  a.click();
+}
+
+function generateLocalQR(text) {
+  try {
+    // 使用 qrcode-generator 函式庫
+    var qr = qrcode(0, 'M');          // 0 = 自動選擇大小，M = 中等錯誤修正
+    qr.addData(text);
+    qr.make();
+
+    // 產生 data URL（可直接給 <img> 用）
+    var dataURL = qr.createDataURL(8, 10);   // 8 = 每個點的大小，10 = 邊距
+
+    const img = document.getElementById('ShowQR');
+    img.src = dataURL;
+    img.style.display = 'block';
+    document.getElementById('downloadBtn').style.display = 'inline-block';
+    document.getElementById('QRC').textContent = text;
+  } catch (e) {
+    alert('QR 產生失敗：' + e);
+    console.error(e);
+  }
+}
+
+function GoQR() {
+	
+	//下面新的
+  const VType = document.searchbox.QRtype.value;
+  let VAmount = document.searchbox.Amount.value;
+  let VBankCode = '';
+  let VFeeCode = '';
+  let VFeeName = '';
+  let VAccNo = '';
+  let finalPayload = '';
+
+  if (VType == '2') {
+    const VFeeValue = document.searchbox.FeeCode.value;
+    if (!VFeeValue) { alert('請選擇繳費項目！'); return; }
+    if (!VAmount) { alert('請輸入繳費金額！'); return; }
+    VBankCode = VFeeValue.substring(0,3);
+    VFeeCode = VFeeValue.substring(4,8);
+    VFeeName = VFeeValue.substring(9);
+    VAccNo = document.searchbox.AccNo.value;
+  } else {
+    VBankCode = (document.searchbox.BankCode.value || '').substring(0,3);
+    if (isNaN(VBankCode) || VBankCode.length < 3) {
+      alert('銀行代碼請輸入 3 位數數字！');
+      return;
+    }
+    VAccNo = ('0000000000000000' + document.searchbox.AccNo.value).substr(-16);
+  }
+
+  const VMemo = document.searchbox.Memo.value || '';
+  let QString_a = '';
+  let SAmount = '';
+  if (VAmount !== '') {
+    let RAmount = VAmount++;
+    SAmount = RAmount--;
+    QString_a = '%26D1%3D' + SAmount + '00';
+    document.getElementById('lowerText').innerHTML = VMemo + '－金額：' + SAmount;
+  } else {
+    document.getElementById('lowerText').innerHTML = VMemo;
+  }
+
+  let QString_m = VMemo ? '%26D9%3D' + encodeURIComponent(VMemo) : '';
+  //上面新的
+  if (VType == '1') {
+	VAccNo = ('0000000000000000' + document.searchbox.AccNo.value).substr(-16);
+    finalPayload = decodeURIComponent(
+      'TWQRP%3A%2F%2F' + VBankCode + 'NTTransfer%2F158%2F02%2FV1%3FD6%3D' + VAccNo +
+      '%26D5%3D' + VBankCode + QString_a + QString_m + '%26D10%3D901'
+    );
+  } else if (VType == '2') {
+    // 簡化版繳費 URI（完整 PartialString 請從原版 GoQR 的 switch 複製過來以完全相容）
+    // 這裡示範結構，實際使用時建議把原版 switch(VFeeCode) 整段貼回來
+            switch(VFeeCode) {
+                case "0040":
+                    PartialString="D3=AT65E2NDwehQ&D10=901&D11=00,0040040376980850178184719006041813&D15=000&D16=國民年金保險費&D12=99991231235959";
+                    Spec="Regular";
+                    break;
+                case "0041":
+                    PartialString="D3=AWV3cihi1B9q&D10=901&D11=00,0040040862840750238157236400155808&D15=000&D8=個人繳款單";
+                    Spec="NHI";
+                    break;
+                case "004C":
+                    PartialString="D3=AdAmrC93bHxt&D11=00,0040049697993350228114739400067805&D15=000&D14=5,0903,95,090325080";
+                    Spec="Regular";
+                    break;
+                case "0061":
+                    PartialString="D3=ASap8GBcaZae&D4=99991231&D8=水費帳單&D10=901&D11=00,0060065224244455005500000100161803&D14=2,FN046286,201903";
+                    Spec="Water";
+                    break;
+                case "006A":
+                    PartialString="D3=ARCD0UqJMB6l&D11=00,0060067079912831443144000100170003&D15=000";
+                    Spec="Regular";
+                    break;
+                case "007A":
+                    PartialString="D3=Ae/pdiFSI3Ke&D11=00,0070071000081770110685007600817003&D15=000";
+                    Spec="Regular";
+                    break;
+                    //&D16=第一銀行信用卡費
+                case "007G":
+                    PartialString="D3=Ac4eLFwMl5pw&D11=00,0070071000319850020560013703198805&D15=0000&D16=亞太電信";
+                    Spec="Regular";
+                    break;
+                    //&D16=亞太電信
+                case "008A":
+                    PartialString="D3=Ac98MPe0FDlt&D11=00,0080081000005803000100012800058003&D15=000";
+                    Spec="Regular";
+                    break;
+                    //&D4=99991231&D8=華銀信用卡費&D16=華銀信用卡費&D12=99991231235959&D10=901
+                case "008B":
+                    PartialString="D3=Ac98MPe0FDlt&D11=00,0080081000005803000100012800058003&D15=000";
+                    Spec="Regular";
+                    break;
+                    //&D4=99991231&D8=華銀信用卡費&D16=華銀信用卡費&D12=99991231235959&D10=901
+                case "009A":
+                    PartialString="D3=Af70SVlXU70v&D11=00,0099910000204040019001999900204003&D15=000";
+                    Spec="Regular";
+                    break;
+                    //&D16=信用卡費
+                case "017A":
+                    PartialString="D3=AQefGD3amu6l&D11=00,0170171126683296001000000100112003&D15=000";
+                    Spec="Regular";
+                    break;
+                    //&D12=29991231235959&D4=99991231
+                case "017T":
+                    PartialString="D3=AaK0ZafgvcDL&D11=00,0170171170769567001000078600956805&D15=000";
+                    Spec="Regular";
+                    break;
+                case "103A":
+                    PartialString="D3=Ac5FpKui64Zz&D11=00,1039910000104040011030999900104003";
+                    Spec="Regular";
+                    break;
+                    //&D16=新光銀行信用卡繳款－ＶＩＳＡ　ＱＲ&D10=901
+                case "805A":
+                    PartialString="D3=AfAEmVIr4NSI&D11=00,8059910000069090010001999900069003&D15=000";
+                    Spec="Regular";
+                    break;
+                    //&D12=29991231235959&D4=99991231
+                case "807A":
+                    PartialString="D3=ARoA3fZ0L+Gs&D11=00,8078072559276081058105000103400003&D15=000";
+                    Spec="Regular";
+                    break;
+                    //&D12=29991231235959&D4=99991231&D16=永豐信用卡帳單繳費
+                case "807B":
+                    PartialString="D3=ARoA3fZ0L+Gs&D11=00,8078072559276081058105000103400003&D15=000";
+                    Spec="Sinopa";
+                    break;
+            }
+
+			URIString = "TWQRP://"+VFeeName+"/158/03/V1?"+PartialString+"&D1="+SAmount+"00&D7="+VAccNo;
+	  
+            if (Spec == "Water") {
+                WString = "https://www.water.gov.tw/member_mobilesearch_act.aspx?";
+                finalPayload = WString + encodeURIComponent(URIString);
+            } else if (Spec == "Sinopa") {
+                SString = "https://paybill.sinopac.com/CreditCard/BarcodeQueryBill/"+VAccNo+"?";
+                finalPayload = SString + encodeURIComponent(URIString);
+            } else if (Spec == "NHI") {
+                SString = "https://cloudicweb.nhi.gov.tw/nhiapp/PayBill/pay.aspx?billtype=02&billno="+VAccNo+"&billamt="+SAmount+"?";
+                finalPayload = SString + encodeURIComponent(URIString);
+            } else {
+                finalPayload = encodeURIComponent(URIString);
+            }
+	  
+    //finalPayload = 'TWQRP://' + VFeeName + '/158/03/V1?' + PartialString + '&D1=' + SAmount + '00&D7=' + VAccNo;
+    if (VMemo) finalPayload += '&D9=' + encodeURIComponent(VMemo);
+  }
+
+  document.getElementById('upperText').innerHTML = '(' + VBankCode + ')-' + VAccNo;
+  generateLocalQR(finalPayload);
+  window.location.href="#QRanchor";
+}
+
+// 初始化
+switchMode(1);
+</script>
+</body>
+</html>
