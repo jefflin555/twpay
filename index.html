@@ -198,9 +198,9 @@ small { color: #c00; }
       <div class="card">
         <div class="mode-switch">
           <p>您目前使用的是： <strong id="typeName">一般轉帳模式</strong></p>
-          <p>切換模式：
-            <a href="javascript:switchMode(1);" id="type1" class="active">一般模式</a> |
-            <a href="javascript:switchMode(2);" id="type2">繳費模式</a> |
+          <p>
+            <a href="javascript:switchMode(1);" id="type1" class="active">一般模式</a>|
+            <a href="javascript:switchMode(2);" id="type2">繳費模式</a>|
             <a href="javascript:openBarcodeModal();" id="type3">超商條碼</a>
           </p>
         </div>
@@ -560,7 +560,7 @@ small { color: #c00; }
   <div class="modal-content">
     <span class="close" onclick="closeBarcodeModal()">&times;</span>
     <h2>超商三段式繳費條碼</h2>
-    <p class="notes">每段為 Code 39，產生後可直接列印或截圖至超商繳費。</p>
+    <p class="notes">條碼產生後可直接列印或截圖至超商繳費。</p>
 
     <div id="barcodeFormArea"><!--
       <label>代收期限（YYMMDD）：</label>
@@ -589,6 +589,7 @@ small { color: #c00; }
     </div>
 
     <div id="barcodeResults" style="display:none; margin-top:20px;">
+	 <p align="center"><font color="red" size="5">* 本條碼繳費後不須回收 *</font></p>
       <div class="barcode-item">
         <svg id="barcode1"></svg>
         <div class="barcode-text" id="code1"></div>
@@ -904,7 +905,7 @@ window.onclick = function(event) {
 };
 
 function clearBarcodeForm() {
-  document.getElementById('dueDate').value = '';
+  document.getElementById('dueDate').value = '991231';
   document.getElementById('feeCode3').value = '';
   document.getElementById('accNo16').value = '';
   document.getElementById('period4').value = '';
@@ -945,7 +946,7 @@ function generateBarcodes() {
   const amount = parseInt(document.getElementById('payAmount').value, 10);
 
   // 基本驗證
-  if (!/^[0-9]{6}$/.test(dueDate)) return alert('代收期限請輸入 6 位數字（YYMMDD）');
+  if (!/^[0-9]{6}$/.test(dueDate)) return alert('繳費年期別請輸入 6 位數字');
   if (!/^[A-Z0-9]{3}$/.test(feeCode)) return alert('繳費代碼請輸入 3 位英數字');
   if (!/^[A-Z0-9]{16}$/.test(accNo)) return alert('銷帳編號請輸入 16 位英數字');
   if (!/^[A-Z0-9]{4}$/.test(period)) return alert('帳單年期別請輸入 4 位英數字');
