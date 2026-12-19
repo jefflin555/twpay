@@ -182,6 +182,85 @@ small { color: #c00; }
   max-width: 100%;
   height: auto;
 }
+/* 常用帳號管理頁面 */
+.account-row {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  grid-template-rows: auto auto;
+  gap: 6px 12px;
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--border);
+  align-items: center;
+}
+.account-row .seq {
+  grid-row: 1 / span 2;
+  grid-column: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 1.1rem;
+  color: var(--primary);
+}
+.account-row .bank-line {
+  grid-column: 2;
+  grid-row: 1;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.account-row .bank-line small {
+  display: block;
+  font-weight: normal;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.account-row .detail-line {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.account-row .detail-line input {
+  width: 140px;
+  padding: 5px 8px;
+  font-size: 0.9rem;
+}
+.account-row .account-actions {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+.account-row .account-actions button {
+  padding: 4px 8px;
+  font-size: 0.8rem;
+}
+
+/* 手機再微調 */
+@media (max-width: 600px) {
+  .account-row {
+    grid-template-columns: 36px 1fr;
+    padding: 14px 6px;
+  }
+  .account-row .detail-line input {
+    width: 120px;
+  }
+}
+/* 讓「是否設為常用帳號」整段保持同一行 */
+.save-option {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  white-space: nowrap;
+}
+.save-option label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+}
 </style>
 </head>
 <body>
@@ -523,7 +602,9 @@ small { color: #c00; }
           <label>備註資料：</label>
           <input name="Memo" placeholder="上限19個字元" maxlength="19">
         </p>
-
+		<p class="save-option">
+		  <b>設為常用帳號？</b><label for="LtdFalse"><input type="radio" name="LimitedTime" value="0" id="LtdFalse" style="width:15px;height:15px;" checked> 否</label><label for="LtdTrue"><input type="radio" name="LimitedTime" value="1" id="LtdTrue" style="width:15px;height:15px;"> 是</label> (<u style="cursor: pointer;" onClick="javascript:openManageModal()">帶入常用帳號</u>)
+		</p>
         <p>
           <button type="submit" class="btn">產生 QR Code</button>
           <button type="button" class="btn btn-secondary" onclick="formReset()">清除資料</button>
@@ -555,6 +636,26 @@ small { color: #c00; }
     </div>
   </form>
 
+<!-- 常用帳號管理 Modal -->
+<div id="manageModal" class="modal">
+  <div class="modal-content" style="max-width:720px;">
+    <span class="close" onclick="closeManageModal()">&times;</span>
+    <h2>管理常用帳號</h2>
+    <p class="notes">最多 99 組。刪除後會自動遞補序號，不會有空號。</p>
+
+    <div id="accountList" style="max-height:420px; overflow-y:auto;"></div>
+
+    <div style="margin-bottom:12px;" class="save-option">
+      <button type="button" class="btn" onclick="exportAccounts()">匯出 TXT</button>
+      <label class="btn btn-secondary" style="margin-left:8px;">
+        匯入 TXT
+        <input type="file" id="importFile" accept=".txt" style="display:none;" onchange="handleImport(event)">
+      </label>
+      <label style="margin-left:12px;"><input type="checkbox" id="overwriteImport"> 完整覆蓋現有帳號</label>
+    </div>
+  </div>
+</div>
+	
 <!-- 超商條碼 Modal -->
 <div id="barcodeModal" class="modal">
   <div class="modal-content">
@@ -890,7 +991,197 @@ function GoQR() {
   document.getElementById('upperText').innerHTML = '(' + VBankCode + ')-' + VAccNo;
   generateLocalQR(finalPayload);
   window.location.href="#QRanchor";
+
+  // 儲存常用帳號
+  const VSave = document.searchbox.LimitedTime.value;
+  if (VSave == '1') {
+    let key = parseInt(localStorage.getItem('twpay_key') || '0', 10);
+    if (key < 99) {
+      key++;
+      localStorage.setItem('twpay_key', key);
+      const account = {
+        BankCode: (VType == '2' ? document.searchbox.FeeCode.value : document.searchbox.BankCode.value).toString(),
+        AccNo: document.searchbox.AccNo.value.toString(),
+        Amount: document.searchbox.Amount.value.toString(),
+        Memo: document.searchbox.Memo.value.toString(),
+        Type: VType.toString()
+      };
+      localStorage.setItem('twpay_ac_' + key, JSON.stringify(account));
+      document.getElementById('LtdFalse').checked = true;
+      alert('帳號儲存成功！');
+    } else {
+      alert('已達儲存上限（99 組），請先刪除部分帳號。');
+    }
+  }
 }
+
+// ===== 常用帳號管理 =====
+function openManageModal() {
+  document.getElementById('manageModal').style.display = 'block';
+  renderAccountList();
+}
+function closeManageModal() {
+  document.getElementById('manageModal').style.display = 'none';
+}
+
+function getAllAccounts() {
+  const key = parseInt(localStorage.getItem('twpay_key') || '0', 10);
+  const list = [];
+  for (let i = 1; i <= key; i++) {
+    const raw = localStorage.getItem('twpay_ac_' + i);
+    if (raw) {
+      try {
+        const obj = JSON.parse(raw);
+        obj._id = i;
+        list.push(obj);
+      } catch (e) {}
+    }
+  }
+  return list;
+}
+
+function renumberAccounts(accounts) {
+  // 清除舊的
+  const oldKey = parseInt(localStorage.getItem('twpay_key') || '0', 10);
+  for (let i = 1; i <= oldKey; i++) {
+    localStorage.removeItem('twpay_ac_' + i);
+  }
+  // 重新寫入
+  accounts.forEach((acc, idx) => {
+    const id = idx + 1;
+    const clean = { BankCode: acc.BankCode, AccNo: acc.AccNo, Amount: acc.Amount || '', Memo: acc.Memo || '', Type: acc.Type };
+    localStorage.setItem('twpay_ac_' + id, JSON.stringify(clean));
+  });
+  localStorage.setItem('twpay_key', accounts.length);
+}
+
+function renderAccountList() {
+  const list = getAllAccounts();
+  const container = document.getElementById('accountList');
+  if (list.length === 0) {
+    container.innerHTML = '<p class="notes">目前沒有常用帳號。</p>';
+    return;
+  }
+  let html = '';
+  list.forEach((acc, idx) => {
+    const typeText = acc.Type == '2' ? '繳費' : '轉帳';
+  html += `
+  <div class="account-row">
+    <div class="seq">${idx + 1}</div>
+    <div class="bank-line">
+      ${acc.BankCode || ''}
+      <small>${acc.AccNo}</small>
+    </div>
+    <div class="detail-line">
+      <input type="text" value="${acc.Memo || ''}" data-id="${idx}" data-field="Memo" placeholder="備註">
+      <input type="text" value="${acc.Amount || ''}" data-id="${idx}" data-field="Amount" placeholder="金額">
+      <span style="color:var(--muted);">${typeText}</span>
+      <div class="account-actions">
+        <button type="button" onclick="moveAccount(${idx}, -1)">↑</button>
+        <button type="button" onclick="moveAccount(${idx}, 1)">↓</button>
+        <button type="button" onclick="deleteAccount(${idx})">刪</button>
+        <button type="button" onclick="loadAccount(${idx})">載入</button>
+      </div>
+    </div>
+  </div>`;
+  });
+  container.innerHTML = html;
+
+  // 綁定即時更新
+  container.querySelectorAll('input').forEach(input => {
+    input.addEventListener('change', function() {
+      const id = parseInt(this.dataset.id);
+      const field = this.dataset.field;
+      const list = getAllAccounts();
+      list[id][field] = this.value;
+      renumberAccounts(list);
+    });
+  });
+}
+
+function moveAccount(idx, dir) {
+  const list = getAllAccounts();
+  const newIdx = idx + dir;
+  if (newIdx < 0 || newIdx >= list.length) return;
+  [list[idx], list[newIdx]] = [list[newIdx], list[idx]];
+  renumberAccounts(list);
+  renderAccountList();
+}
+
+function deleteAccount(idx) {
+  if (!confirm('確定刪除此帳號？')) return;
+  const list = getAllAccounts();
+  list.splice(idx, 1);
+  renumberAccounts(list);
+  renderAccountList();
+}
+
+function loadAccount(idx) {
+  const list = getAllAccounts();
+  const acc = list[idx];
+  if (!acc) return;
+  formReset();
+  switchMode(parseInt(acc.Type) || 1);
+  if (acc.Type == '2') {
+    document.searchbox.FeeCode.value = acc.BankCode;
+  } else {
+    document.searchbox.BankCode.value = acc.BankCode;
+  }
+  document.searchbox.AccNo.value = acc.AccNo;
+  document.searchbox.Amount.value = acc.Amount || '';
+  document.searchbox.Memo.value = acc.Memo || '';
+  closeManageModal();
+  GoQR();
+}
+
+function exportAccounts() {
+  const list = getAllAccounts();
+  let txt = '';
+  list.forEach((acc, i) => {
+    txt += `${i + 1}_*_${acc.BankCode || ''}_*_${acc.AccNo || ''}_*_${acc.Amount || ''}_*_${acc.Memo || ''}_*_${acc.Type || '1'}\n`;
+  });
+  const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'twpay_accounts.txt';
+  a.click();
+}
+
+function handleImport(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const overwrite = document.getElementById('overwriteImport').checked;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const lines = e.target.result.split(/\r?\n/).filter(l => l.trim());
+    const imported = [];
+    lines.forEach(line => {
+      const parts = line.split('_*_');
+      if (parts.length >= 6) {
+        imported.push({
+          BankCode: parts[1] || '',
+          AccNo: parts[2] || '',
+          Amount: parts[3] || '',
+          Memo: parts[4] || '',
+          Type: parts[5] || '1'
+        });
+      }
+    });
+    let finalList = overwrite ? [] : getAllAccounts();
+    finalList = finalList.concat(imported).slice(0, 99);
+    renumberAccounts(finalList);
+    alert(`匯入完成，目前共 ${finalList.length} 組帳號。`);
+    renderAccountList();
+  };
+  reader.readAsText(file, 'UTF-8');
+  event.target.value = ''; // 允許重複選同一檔
+}
+
+// 點擊 modal 外部關閉
+window.addEventListener('click', function(e) {
+  if (e.target.id === 'manageModal') closeManageModal();
+  if (e.target.id === 'barcodeModal') closeBarcodeModal();
+});
 
 // ===== 超商三段式條碼 =====
 function openBarcodeModal() {
@@ -981,6 +1272,7 @@ function generateBarcodes() {
   document.getElementById('code3').textContent = seg3;
 
   document.getElementById('barcodeResults').style.display = 'block';
+  location.href="#barcodeResults";
 }
 	
 // 初始化
