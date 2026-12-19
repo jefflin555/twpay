@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <title>台灣Pay 共通性QR Code產生器</title>
 <style>
 :root {
@@ -136,6 +137,51 @@ input:focus, select:focus { outline: none; border-color: var(--primary); }
   font-size: .9rem;
 }
 small { color: #c00; }
+
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.55);
+  overflow-y: auto;
+}
+.modal-content {
+  background: var(--card);
+  margin: 4% auto;
+  padding: 24px 28px 32px;
+  border-radius: 12px;
+  width: 92%;
+  max-width: 520px;
+  position: relative;
+  box-shadow: var(--shadow);
+}
+.close {
+  position: absolute;
+  right: 18px;
+  top: 12px;
+  font-size: 32px;
+  font-weight: bold;
+  cursor: pointer;
+  color: var(--muted);
+}
+.close:hover { color: var(--text); }
+.barcode-item {
+  margin: 18px 0;
+  text-align: center;
+}
+.barcode-text {
+  margin-top: 6px;
+  font-family: monospace;
+  font-size: 1.05rem;
+  letter-spacing: 1px;
+  color: var(--text);
+}
+#barcodeResults svg {
+  max-width: 100%;
+  height: auto;
+}
 </style>
 </head>
 <body>
@@ -154,7 +200,8 @@ small { color: #c00; }
           <p>您目前使用的是： <strong id="typeName">一般轉帳模式</strong></p>
           <p>切換模式：
             <a href="javascript:switchMode(1);" id="type1" class="active">一般模式</a> |
-            <a href="javascript:switchMode(2);" id="type2">繳費模式</a>
+            <a href="javascript:switchMode(2);" id="type2">繳費模式</a> |
+            <a href="javascript:openBarcodeModal();" id="type3">超商條碼</a>
           </p>
         </div>
 
@@ -508,6 +555,56 @@ small { color: #c00; }
     </div>
   </form>
 
+<!-- 超商條碼 Modal -->
+<div id="barcodeModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeBarcodeModal()">&times;</span>
+    <h2>超商三段式繳費條碼</h2>
+    <p class="notes">每段為 Code 39，產生後可直接列印或截圖至超商繳費。</p>
+
+    <div id="barcodeFormArea"><!--
+      <label>代收期限（YYMMDD）：</label>
+      //--><input type="hidden" id="dueDate" maxlength="6" value="991231" placeholder="例：1131213" pattern="[0-9]{6}"><!--
+      <small>第一段條碼前 6 碼（民國年後兩碼 + MMDD）</small>
+
+      //--><label>繳費代碼（3 碼）：</label>
+      <input type="text" id="feeCode3" maxlength="3" placeholder="例：C72" pattern="[A-Za-z0-9]{3}">
+      <small>第一段條碼末三位數（英數字）</small>
+
+      <label>銷帳編號（16 碼）：</label>
+      <input type="text" id="accNo16" maxlength="16" placeholder="16 位英數字" pattern="[A-Za-z0-9]{16}">
+      <small>第二段條碼完整內容</small>
+
+      <label>帳單年期別（4 碼）：</label>
+      <input type="text" id="period4" maxlength="4" placeholder="例：0808" pattern="[A-Za-z0-9]{4}">
+      <small>第三段條碼前四位數</small>
+
+      <label>繳款金額（1～30000）：</label>
+      <input type="number" id="payAmount" min="1" max="30000" placeholder="1～30000">
+
+      <p style="margin-top:16px;">
+        <button type="button" class="btn" onclick="generateBarcodes()">產生條碼</button>
+        <button type="button" class="btn btn-secondary" onclick="clearBarcodeForm()">清除資料</button>
+      </p>
+    </div>
+
+    <div id="barcodeResults" style="display:none; margin-top:20px;">
+      <div class="barcode-item">
+        <svg id="barcode1"></svg>
+        <div class="barcode-text" id="code1"></div>
+      </div>
+      <div class="barcode-item">
+        <svg id="barcode2"></svg>
+        <div class="barcode-text" id="code2"></div>
+      </div>
+      <div class="barcode-item">
+        <svg id="barcode3"></svg>
+        <div class="barcode-text" id="code3"></div>
+      </div>
+    </div>
+  </div>
+</div>
+	
   <div class="footer">
     <p><b>謹慎理財 信用至上</b></p>
     <p>作者：jefflin555｜改製請註明出處</p>
@@ -794,6 +891,97 @@ function GoQR() {
   window.location.href="#QRanchor";
 }
 
+// ===== 超商三段式條碼 =====
+function openBarcodeModal() {
+  document.getElementById('barcodeModal').style.display = 'block';
+}
+function closeBarcodeModal() {
+  document.getElementById('barcodeModal').style.display = 'none';
+}
+window.onclick = function(event) {
+  const modal = document.getElementById('barcodeModal');
+  if (event.target === modal) closeBarcodeModal();
+};
+
+function clearBarcodeForm() {
+  document.getElementById('dueDate').value = '';
+  document.getElementById('feeCode3').value = '';
+  document.getElementById('accNo16').value = '';
+  document.getElementById('period4').value = '';
+  document.getElementById('payAmount').value = '';
+  document.getElementById('barcodeResults').style.display = 'none';
+}
+
+function letterToNum(c) {
+  if (/[0-9]/.test(c)) return parseInt(c, 10);
+  c = c.toUpperCase();
+  const code = c.charCodeAt(0) - 'A'.charCodeAt(0) + 1; // A=1, B=2...
+  return ((code - 1) % 9) + 1; // 1-9 循環
+}
+
+function sumPositions(str, isOdd, excludeIndex = -1) {
+  let sum = 0;
+  for (let i = 0; i < str.length; i++) {
+    const pos = i + 1; // 1-based
+    if (pos === excludeIndex) continue;
+    if ((pos % 2 === 1) === isOdd) {
+      sum += letterToNum(str[i]);
+    }
+  }
+  return sum;
+}
+
+function remainderToChar(rem, isAt) {
+  if (rem === 0) return isAt ? 'A' : 'X';
+  if (rem === 10) return isAt ? 'B' : 'Y';
+  return String(rem);
+}
+
+function generateBarcodes() {
+  const dueDate = document.getElementById('dueDate').value.trim();
+  const feeCode = document.getElementById('feeCode3').value.trim().toUpperCase();
+  const accNo = document.getElementById('accNo16').value.trim().toUpperCase();
+  const period = document.getElementById('period4').value.trim().toUpperCase();
+  const amount = parseInt(document.getElementById('payAmount').value, 10);
+
+  // 基本驗證
+  if (!/^[0-9]{6}$/.test(dueDate)) return alert('代收期限請輸入 6 位數字（YYMMDD）');
+  if (!/^[A-Z0-9]{3}$/.test(feeCode)) return alert('繳費代碼請輸入 3 位英數字');
+  if (!/^[A-Z0-9]{16}$/.test(accNo)) return alert('銷帳編號請輸入 16 位英數字');
+  if (!/^[A-Z0-9]{4}$/.test(period)) return alert('帳單年期別請輸入 4 位英數字');
+  if (isNaN(amount) || amount < 1 || amount > 30000) return alert('繳款金額必須介於 1～30000 元');
+
+  const seg1 = dueDate + feeCode;                    // 9 碼
+  const seg2 = accNo;                                // 16 碼
+  const amountStr = String(amount).padStart(9, '0'); // 9 碼
+  const seg3Known = period + 'XX' + amountStr;       // 暫用 XX 佔位
+
+  // 計算奇數位總和（排除第三段第 5 位）
+  const oddSum = sumPositions(seg1, true) +
+                 sumPositions(seg2, true) +
+                 sumPositions(seg3Known, true, 5);
+  const atChar = remainderToChar(oddSum % 11, true);
+
+  // 計算偶數位總和（排除第三段第 6 位）
+  const evenSum = sumPositions(seg1, false) +
+                  sumPositions(seg2, false) +
+                  sumPositions(seg3Known, false, 6);
+  const dollarChar = remainderToChar(evenSum % 11, false);
+
+  const seg3 = period + atChar + dollarChar + amountStr; // 完整 15 碼
+
+  // 產生條碼
+  JsBarcode("#barcode1", seg1, { format: "CODE39", width: 2, height: 60, displayValue: false });
+  JsBarcode("#barcode2", seg2, { format: "CODE39", width: 1.6, height: 60, displayValue: false });
+  JsBarcode("#barcode3", seg3, { format: "CODE39", width: 1.5, height: 60, displayValue: false });
+
+  document.getElementById('code1').textContent = seg1;
+  document.getElementById('code2').textContent = seg2;
+  document.getElementById('code3').textContent = seg3;
+
+  document.getElementById('barcodeResults').style.display = 'block';
+}
+	
 // 初始化
 switchMode(1);
 </script>
